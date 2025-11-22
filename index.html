@@ -1,0 +1,1101 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>¿Me Perdonas?</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #ff9ecf 0%, #ff6bb5 50%, #ff4da6 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .floating-icon {
+            position: fixed;
+            font-size: 2em;
+            pointer-events: auto;
+            z-index: 1;
+            animation: float 3s ease-in-out infinite;
+            opacity: 0.7;
+            cursor: pointer;
+            touch-action: none;
+            user-select: none;
+        }
+        
+        .floating-icon.dragging {
+            animation: none;
+            z-index: 1000;
+            opacity: 1;
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0) rotate(0deg);
+            }
+            50% {
+                transform: translateY(-20px) rotate(10deg);
+            }
+        }
+
+        @keyframes floatAcross {
+            0% {
+                left: -50px;
+                transform: translateY(0) rotate(0deg);
+            }
+            100% {
+                left: calc(100% + 50px);
+                transform: translateY(-100px) rotate(360deg);
+            }
+        }
+
+        .floating-icon.moving {
+            animation: floatAcross 8s linear infinite;
+        }
+
+        .container {
+            background: linear-gradient(135deg, #fff0f5 0%, #ffe4e9 100%);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(255, 105, 180, 0.4);
+            text-align: center;
+            max-width: 500px;
+            width: 100%;
+            position: relative;
+            z-index: 10;
+            border: 3px solid #ffb6c1;
+        }
+
+        h1 {
+            color: #ff1493;
+            margin-bottom: 20px;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(255, 20, 147, 0.3);
+        }
+
+        .message {
+            color: #c71585;
+            font-size: 1.2em;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+
+        .buttons-container {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 30px;
+        }
+
+        button {
+            padding: 15px 40px;
+            font-size: 1.2em;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            position: relative;
+        }
+
+        .yes-btn {
+            background: linear-gradient(135deg, #ff69b4 0%, #ff1493 100%);
+            color: white;
+            box-shadow: 0 5px 15px rgba(255, 20, 147, 0.4);
+            transition: all 0.5s ease;
+        }
+
+        .yes-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 10px 25px rgba(255, 20, 147, 0.6);
+        }
+        
+        .yes-btn.growing {
+            animation: grow 0.5s ease;
+        }
+        
+        @keyframes grow {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.3); }
+            100% { transform: scale(1.2); }
+        }
+        
+        .no-btn.slow-move {
+            transition: all 2s ease !important;
+        }
+        
+        .no-btn.spinning {
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        
+        .no-btn.bouncing {
+            animation: bounce 0.5s ease infinite;
+        }
+        
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .no-btn {
+            background: linear-gradient(135deg, #ffb6c1 0%, #ff69b4 100%);
+            color: white;
+            transition: all 0.1s ease;
+            box-shadow: 0 3px 15px rgba(255, 105, 180, 0.6), 0 0 20px rgba(255, 105, 180, 0.4);
+            border: 2px solid rgba(255, 255, 255, 0.8);
+            font-weight: bold;
+        }
+
+        .no-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .no-btn.invisible {
+            opacity: 0.1;
+        }
+
+        .no-btn.very-tiny {
+            font-size: 6px !important;
+            padding: 3px 6px !important;
+        }
+
+        .success-message {
+            display: none;
+            color: #ff1493;
+            font-size: 1.5em;
+            margin-top: 20px;
+            font-weight: bold;
+            text-shadow: 1px 1px 2px rgba(255, 20, 147, 0.3);
+        }
+
+        .success-message.show {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .emoji {
+            font-size: 3em;
+            margin-bottom: 20px;
+        }
+
+        .hello-kitty {
+            width: 200px;
+            height: 200px;
+            margin: 0 auto 20px;
+            border-radius: 50%;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            transition: all 0.5s ease;
+            background: linear-gradient(135deg, #ffe4e9 0%, #ffb6c1 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .hello-kitty img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 50%;
+            image-rendering: -webkit-optimize-contrast;
+            image-rendering: crisp-edges;
+            image-rendering: auto;
+            opacity: 1;
+            filter: none;
+        }
+
+        .hello-kitty.sad {
+            animation: shake 0.5s ease;
+        }
+        
+        .hello-kitty.sad img {
+            filter: none;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px) rotate(-5deg); }
+            75% { transform: translateX(10px) rotate(5deg); }
+        }
+
+        .no-btn.tiny {
+            font-size: 8px !important;
+            padding: 5px 10px !important;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="hello-kitty" id="helloKittyContainer">
+            <img src="https://i.pinimg.com/736x/70/99/27/709927488ffdf538018c2bb99acb8034.jpg" alt="Gatito triste" id="helloKittyImg" onerror="this.style.display='none';">
+        </div>
+        <div class="emoji">😔</div>
+        <h1>Lo Siento Valentina</h1>
+        <p class="message" id="mainMessage">
+            Sé que cometí un error y me disculpo de corazón.<br>
+            ¿Me perdonas, Valentina?
+        </p>
+        <div class="buttons-container">
+            <button class="yes-btn" onclick="perdonar()">Sí, te perdono</button>
+            <button class="no-btn" id="noBtn" onclick="noPerdonar()">No</button>
+        </div>
+        <div class="success-message" id="successMessage">
+            ¡Graciaaaaasssss 😎😎😎!!!!
+        </div>
+    </div>
+
+    <script>
+        let intentos = 0;
+        const noBtn = document.getElementById('noBtn');
+        const container = document.querySelector('.container');
+        const helloKittyContainer = document.getElementById('helloKittyContainer');
+        const helloKittyImg = document.getElementById('helloKittyImg');
+        
+        // Array para rastrear imágenes ya usadas (para que no se repitan)
+        let imagenesUsadas = [];
+        
+        // Iconos decorativos
+        const iconos = ['❤️', '💕', '💖', '💗', '💓', '💝', '⭐', '✨', '🌸', '🌺', '🦄', '💐'];
+        
+        // Crear iconos flotantes
+        function crearIconoFlotante() {
+            const icono = document.createElement('div');
+            icono.className = 'floating-icon';
+            icono.textContent = iconos[Math.floor(Math.random() * iconos.length)];
+            icono.style.left = Math.random() * 100 + '%';
+            icono.style.top = Math.random() * 100 + '%';
+            icono.style.animationDelay = Math.random() * 2 + 's';
+            document.body.appendChild(icono);
+            
+            // Hacer iconos arrastrables en móvil y desktop
+            let isDragging = false;
+            let currentX, currentY, initialX, initialY;
+            
+            icono.addEventListener('mousedown', dragStart);
+            icono.addEventListener('touchstart', dragStart);
+            document.addEventListener('mousemove', drag);
+            document.addEventListener('touchmove', drag);
+            document.addEventListener('mouseup', dragEnd);
+            document.addEventListener('touchend', dragEnd);
+            
+            function dragStart(e) {
+                if (e.type === 'touchstart') {
+                    initialX = e.touches[0].clientX - icono.offsetLeft;
+                    initialY = e.touches[0].clientY - icono.offsetTop;
+                } else {
+                    initialX = e.clientX - icono.offsetLeft;
+                    initialY = e.clientY - icono.offsetTop;
+                }
+                
+                if (e.target === icono) {
+                    isDragging = true;
+                    icono.classList.add('dragging');
+                }
+            }
+            
+            function drag(e) {
+                if (!isDragging) return;
+                e.preventDefault();
+                
+                if (e.type === 'touchmove') {
+                    currentX = e.touches[0].clientX - initialX;
+                    currentY = e.touches[0].clientY - initialY;
+                } else {
+                    currentX = e.clientX - initialX;
+                    currentY = e.clientY - initialY;
+                }
+                
+                icono.style.left = currentX + 'px';
+                icono.style.top = currentY + 'px';
+                icono.style.right = 'auto';
+                icono.style.bottom = 'auto';
+            }
+            
+            function dragEnd() {
+                isDragging = false;
+                icono.classList.remove('dragging');
+            }
+            
+            // Crear iconos que se mueven por la pantalla
+            if (intentos > 0) {
+                const iconoMovil = document.createElement('div');
+                iconoMovil.className = 'floating-icon moving';
+                iconoMovil.textContent = iconos[Math.floor(Math.random() * iconos.length)];
+                iconoMovil.style.top = Math.random() * 100 + '%';
+                iconoMovil.style.animationDuration = (5 + Math.random() * 5) + 's';
+                document.body.appendChild(iconoMovil);
+                
+                // También hacer arrastrable el icono móvil
+                let isDraggingMovil = false;
+                let currentXMovil, currentYMovil, initialXMovil, initialYMovil;
+                
+                iconoMovil.addEventListener('mousedown', dragStartMovil);
+                iconoMovil.addEventListener('touchstart', dragStartMovil);
+                
+                function dragStartMovil(e) {
+                    if (e.type === 'touchstart') {
+                        initialXMovil = e.touches[0].clientX - iconoMovil.offsetLeft;
+                        initialYMovil = e.touches[0].clientY - iconoMovil.offsetTop;
+                    } else {
+                        initialXMovil = e.clientX - iconoMovil.offsetLeft;
+                        initialYMovil = e.clientY - iconoMovil.offsetTop;
+                    }
+                    
+                    if (e.target === iconoMovil) {
+                        isDraggingMovil = true;
+                        iconoMovil.classList.add('dragging');
+                        iconoMovil.classList.remove('moving');
+                    }
+                }
+                
+                function dragMovil(e) {
+                    if (!isDraggingMovil) return;
+                    e.preventDefault();
+                    
+                    if (e.type === 'touchmove') {
+                        currentXMovil = e.touches[0].clientX - initialXMovil;
+                        currentYMovil = e.touches[0].clientY - initialYMovil;
+                    } else {
+                        currentXMovil = e.clientX - initialXMovil;
+                        currentYMovil = e.clientY - initialYMovil;
+                    }
+                    
+                    iconoMovil.style.left = currentXMovil + 'px';
+                    iconoMovil.style.top = currentYMovil + 'px';
+                }
+                
+                function dragEndMovil() {
+                    isDraggingMovil = false;
+                    iconoMovil.classList.remove('dragging');
+                }
+                
+                document.addEventListener('mousemove', dragMovil);
+                document.addEventListener('touchmove', dragMovil);
+                document.addEventListener('mouseup', dragEndMovil);
+                document.addEventListener('touchend', dragEndMovil);
+                
+                setTimeout(() => iconoMovil.remove(), 10000);
+            }
+            
+            setTimeout(() => icono.remove(), 5000);
+        }
+        
+        // Crear iconos iniciales
+        for (let i = 0; i < 8; i++) {
+            setTimeout(() => crearIconoFlotante(), i * 500);
+        }
+        
+        // Continuar creando iconos
+        setInterval(() => {
+            if (Math.random() > 0.7) {
+                crearIconoFlotante();
+            }
+        }, 2000);
+        
+        // Preguntas para cada nivel - Frases más creativas
+        const preguntas = [
+            '¿En serio?',
+            '¿No me perdonas?',
+            '¿Ni siquiera lo piensas?',
+            '¿Por favor?',
+            '¿Te lo suplico?',
+            '¿No hay perdón?',
+            '¿Me das otra oportunidad?',
+            '¿Por favor, perdóname?',
+            '¿No puedo hacer nada?',
+            '¿Estás segura de esto?',
+            '¿No hay vuelta atrás?',
+            '¿Por favor, piénsalo...',
+            '😢',
+            '😭',
+            '💔',
+            '😿',
+            '¿Ya no me quieres?',
+            '¿Todo terminó?'
+        ];
+        
+        // Mensajes que cambian cuando se hace clic en "No" - Más graciosos
+        const mensajesParaValentina = [
+            'Porque no quieres, Valentina? 😅',
+            'Vaa perdóname, no seas así 😂',
+            'El botón está ahí... dale que sí! 😆',
+            'Valentina, el botón no muerde 😄',
+            'Por favor no me ignores así 🥲',
+            'Sé que cometí un error, pero... 😅',
+            'El botón "Sí" está esperándote 👀',
+            'Valentina, solo dale a sí 😂',
+            'Porque te cuesta tanto? 😆',
+            'Vaa, solo un clic y listo 😄',
+            'Valentina, piénsalo bien... o no 😅',
+            'El botón no se va a morder, dale! 😆',
+            'Valentina, no seas tan dura 😂',
+            'Por favor no digas que no otra vez 😅',
+            'El botón sí está brillando 👀',
+            'Valentina, dale que sí ya 😄',
+            'Porque tanto esfuerzo para decir no? 😂',
+            'El sí te está esperando... literalmente 😆',
+            'Valentina, perdóname esta vez 😅',
+            'Vaa, dale que sí, no cuesta nada 😄',
+            'El botón se está cansando de esperar 😂',
+            'Valentina, ya es suficiente no? 😆',
+            'Porque sigues dándole a no? 😅',
+            'El botón sí está ahí, solo dale! 😄',
+            'Valentina, esto ya es absurdo 😂'
+        ];
+        
+        let intervaloMovimientoRapido = null;
+        let intervaloAutoMovimiento = null;
+        
+        // Función para iniciar movimiento automático del botón
+        function iniciarMovimientoAutomatico() {
+            if (intervaloAutoMovimiento) {
+                clearInterval(intervaloAutoMovimiento);
+            }
+            
+            if (intentos >= 8 && intentos < 19) {
+                // Niveles intermedios: movimiento cada 2 segundos
+                intervaloAutoMovimiento = setInterval(() => {
+                    if (intentos >= 8 && intentos < 19 && document.activeElement !== noBtn) {
+                        const maxX = window.innerWidth - noBtn.offsetWidth;
+                        const maxY = window.innerHeight - noBtn.offsetHeight;
+                        const randomX = Math.random() * maxX;
+                        const randomY = Math.random() * maxY;
+                        
+                        noBtn.style.position = 'fixed';
+                        noBtn.style.left = randomX + 'px';
+                        noBtn.style.top = randomY + 'px';
+                    }
+                }, Math.max(500, 2000 - (intentos * 100))); // Más rápido con más intentos
+            } else if (intentos >= 15 && intentos < 19) {
+                // Niveles muy altos: movimiento cada 500ms
+                intervaloAutoMovimiento = setInterval(() => {
+                    if (intentos >= 15 && intentos < 19 && document.activeElement !== noBtn) {
+                        const maxX = window.innerWidth - noBtn.offsetWidth;
+                        const maxY = window.innerHeight - noBtn.offsetHeight;
+                        const randomX = Math.random() * maxX;
+                        const randomY = Math.random() * maxY;
+                        
+                        noBtn.style.position = 'fixed';
+                        noBtn.style.left = randomX + 'px';
+                        noBtn.style.top = randomY + 'px';
+                        noBtn.style.transform = `rotate(${Math.random() * 360}deg)`;
+                    }
+                }, 500);
+            }
+        }
+
+        // Imágenes de gatitos tristes - Array simple que cambia con cada clic en "No"
+        // Cada vez que se hace clic en "No", cambia a la siguiente imagen
+        const imagenesTristes = [
+            'https://i.pinimg.com/736x/58/78/6c/58786c38435a9b42d9933ad0b7e244d6.jpg', // Imagen 1 (primera - cuando le da a "no")
+            'https://i.pinimg.com/736x/ca/c7/d2/cac7d2737ecb6979b61823160681f2b5.jpg', // Imagen 2
+            'https://i.pinimg.com/1200x/4d/13/85/4d13857e92980084755d757d23ec89c2.jpg', // Imagen 3
+            'https://i.pinimg.com/736x/88/c7/d7/88c7d775861dc421932202d776b54e0f.jpg', // Imagen 4
+            'https://i.pinimg.com/736x/56/16/e8/5616e81e43f4fbe952dbc9ab746803b4.jpg', // Imagen 5
+            'https://i.pinimg.com/736x/76/f9/6f/76f96f5ca1ea3197f8ed828dda1dbaa6.jpg', // Imagen 6
+            'https://i.pinimg.com/736x/3b/40/75/3b40756c2bfb9087a7a5f3a925158dff.jpg', // Imagen 7
+            'https://i.pinimg.com/736x/f2/59/92/f25992ee83587d70804994d476f98477.jpg', // Imagen 8 (se verá más grande)
+            'https://i.pinimg.com/736x/f4/14/f2/f414f24469f29f526dfb39876d86329e.jpg', // Imagen 9
+            'https://i.pinimg.com/1200x/0c/c4/b9/0cc4b962c66b1ab5a042e01cd4eef686.jpg', // Imagen 10
+            'https://i.pinimg.com/736x/fd/b0/a1/fdb0a14b5d757ebbba0073e8da8d494c.jpg', // Imagen 11
+            'https://i.pinimg.com/736x/38/20/35/3820353e0982d3558230aee9b10970ac.jpg', // Imagen 12
+            'https://i.pinimg.com/736x/b1/a6/46/b1a6468eb00e3fa140d48363be70bfac.jpg', // Imagen 13
+            'https://i.pinimg.com/736x/44/a1/ec/44a1ec8805a7b3b2cee9312987c2efa5.jpg', // Imagen 14
+            'https://i.pinimg.com/736x/b1/2d/43/b12d433f39f59b1a34722d47621cf59e.jpg', // Imagen 15
+            'https://i.pinimg.com/736x/07/03/c7/0703c771ceecfd6142ce0ca726c056e7.jpg', // Imagen 16
+            'https://i.pinimg.com/736x/5c/1f/ef/5c1feff9f308d55a17ff0f0e0572ff57.jpg', // Imagen 17
+            'https://i.pinimg.com/736x/f9/93/e0/f993e078ffb65fd7d3eb3f6dff2e0970.jpg', // Imagen 18
+            'https://i.pinimg.com/736x/66/d1/95/66d195439dbf3838aaf00be466fc8d85.jpg', // Imagen 19
+            'https://i.pinimg.com/736x/79/65/f3/7965f3a83662531e709dc57663f65cec.jpg', // Imagen 20
+            'https://i.pinimg.com/1200x/ed/74/40/ed74401df05f86173345df7fc8b35467.jpg', // Imagen 21
+        ];
+        
+        // Imagen especial cuando se hace clic en "Sí"
+        const imagenFeliz = 'https://i.pinimg.com/736x/e1/83/5a/e1835a9073f7b6ca0d00d3db4d0e24de.jpg';
+        
+        // Emojis grandes de gatitos tristes como fallback
+        const emojisGatitos = ['😿', '😢', '😭', '💔', '😿', '😢', '😭', '💔', '😿', '😭'];
+
+        function cambiarImagen(indice) {
+            if (helloKittyContainer && helloKittyImg) {
+                const emoji = document.querySelector('.emoji');
+                
+                // Cambiar emoji según el nivel de tristeza
+                const emojiIndex = Math.min(indice - 1, emojisGatitos.length - 1);
+                const emojiGatito = emojisGatitos[emojiIndex];
+                
+                if (emoji) {
+                    emoji.textContent = emojiGatito;
+                    emoji.style.fontSize = '5em';
+                    emoji.style.display = 'block';
+                }
+                
+        // Cambiar la imagen según el índice (cada clic en "No" cambia la imagen)
+        // Solo usar imágenes que no se hayan usado antes - usar secuencialmente
+        let imagenIndex;
+        
+        // Usar simplemente el siguiente índice disponible, sin módulo
+        if (intentos <= imagenesTristes.length) {
+            // Si aún no hemos usado todas las imágenes, usar directamente el índice basado en intentos
+            imagenIndex = intentos - 1; // intentos empieza en 1, así que restamos 1
+        } else {
+            // Si ya usamos todas las imágenes, empezar de nuevo solo si se reinició
+            imagenIndex = ((intentos - 1) % imagenesTristes.length);
+            
+            // Si ya fue usada en esta sesión, buscar la siguiente disponible
+            if (imagenesUsadas.includes(imagenIndex)) {
+                // Buscar la primera imagen no usada
+                for (let i = 0; i < imagenesTristes.length; i++) {
+                    if (!imagenesUsadas.includes(i)) {
+                        imagenIndex = i;
+                        break;
+                    }
+                }
+            }
+        }
+        
+        // Asegurarse de que el índice esté dentro del rango
+        if (imagenIndex >= imagenesTristes.length) {
+            imagenIndex = imagenesTristes.length - 1;
+        }
+        
+        // Marcar esta imagen como usada SOLO si no está ya marcada
+        if (!imagenesUsadas.includes(imagenIndex)) {
+            imagenesUsadas.push(imagenIndex);
+        }
+        
+        const urlImagen = imagenesTristes[imagenIndex];
+                
+                if (urlImagen && urlImagen.trim() !== '') {
+                    // Cargar la imagen directamente con todos los colores
+                    helloKittyImg.src = urlImagen;
+                    helloKittyImg.style.display = 'block';
+                    helloKittyImg.style.opacity = '1';
+                    helloKittyImg.style.filter = 'none';
+                    helloKittyImg.style.imageRendering = 'auto';
+                    
+                    // Mantener tamaño normal para todas las imágenes
+                    helloKittyContainer.style.transform = 'scale(1)';
+                    helloKittyContainer.style.transition = 'transform 0.5s ease';
+                }
+                
+                // Mantener opacidad completa y sin filtros para ver todos los colores
+                if (helloKittyImg) {
+                    helloKittyImg.style.opacity = '1';
+                    helloKittyImg.style.filter = 'none';
+                }
+            }
+        }
+
+        function perdonar() {
+            // Limpiar intervalos de movimiento
+            if (intervaloMovimientoRapido) {
+                clearInterval(intervaloMovimientoRapido);
+                intervaloMovimientoRapido = null;
+            }
+            if (intervaloAutoMovimiento) {
+                clearInterval(intervaloAutoMovimiento);
+                intervaloAutoMovimiento = null;
+            }
+            
+            document.getElementById('successMessage').classList.add('show');
+            document.querySelector('.emoji').textContent = '😊';
+            
+            // Cambiar mensaje final
+            const mainMessage = document.getElementById('mainMessage');
+            if (mainMessage) {
+                mainMessage.innerHTML = '¡Gracias Valentina! Me has perdonado ❤️<br>Eres la mejor 💕';
+            }
+            
+            document.querySelector('.buttons-container').style.display = 'none';
+            if (helloKittyContainer) {
+                helloKittyContainer.style.transform = 'scale(1.1)';
+                helloKittyContainer.style.transition = 'transform 0.5s ease';
+            }
+            if (helloKittyImg) {
+                helloKittyImg.style.filter = 'none';
+                helloKittyImg.style.opacity = '1';
+                // Usar la imagen especial feliz cuando se hace clic en "Sí"
+                helloKittyImg.src = imagenFeliz;
+                helloKittyImg.onerror = function() {
+                    // Si no carga, usar la primera imagen disponible
+                    if (imagenesTristes[0] && imagenesTristes[0].trim() !== '') {
+                        this.src = imagenesTristes[0];
+                    } else {
+                        this.src = 'https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?w=400&h=400&fit=crop';
+                    }
+                    this.onerror = null;
+                };
+                helloKittyImg.style.display = 'block';
+            }
+        }
+
+        function noPerdonar() {
+            intentos++;
+            
+            // Crear más iconos cuando se hace clic
+            for (let i = 0; i < 3; i++) {
+                setTimeout(() => crearIconoFlotante(), i * 100);
+            }
+            
+            // Cambiar el mensaje principal cada vez que se hace clic en "No"
+            const mainMessage = document.getElementById('mainMessage');
+            if (mainMessage && mensajesParaValentina.length > 0) {
+                const mensajeIndex = (intentos - 1) % mensajesParaValentina.length;
+                mainMessage.innerHTML = mensajesParaValentina[mensajeIndex];
+            }
+            
+            // Efecto de sacudida suave (sin agrandar la pantalla)
+            // container.classList.add('shake', 'pulse'); // ELIMINADO - causaba que la pantalla se agrandara
+            
+            const yesBtn = document.querySelector('.yes-btn');
+            
+            // Después de 20 intentos, si logra hacer clic, tratarlo como "sí"
+            if (intentos >= 20) {
+                // Hacer el botón casi imposible de clicar por la velocidad
+                // Si logra hacer clic, automáticamente perdonar
+                setTimeout(() => {
+                    perdonar();
+                }, 50);
+                return;
+            }
+            
+            // Más de 15 niveles fáciles antes de la última muy difícil
+            if (intentos === 1) {
+                // Nivel 1: Botón se mueve muy lento y poco
+                noBtn.textContent = 'No';
+                noBtn.classList.add('slow-move');
+                noBtn.style.transition = 'all 3s ease';
+                moverBotonAleatorio(0.2); // Solo se mueve 20% del espacio
+            } else if (intentos === 2) {
+                // Nivel 2: Botón se hace un poco más pequeño y el de Sí crece un poco
+                noBtn.textContent = 'No';
+                const tamañoActual = parseFloat(window.getComputedStyle(noBtn).fontSize);
+                noBtn.style.fontSize = (tamañoActual * 0.97) + 'px'; // Solo 3% más pequeño
+                const paddingActual = parseFloat(window.getComputedStyle(noBtn).paddingTop);
+                noBtn.style.padding = (paddingActual * 0.97) + 'px ' + (paddingActual * 0.97 * 2) + 'px';
+                if (yesBtn) {
+                    yesBtn.style.transform = 'scale(1.05)'; // Solo crece 5%
+                }
+                moverBotonAleatorio(0.25);
+            } else if (intentos === 3) {
+                // Nivel 3: Botón gira muy lento
+                noBtn.textContent = 'No';
+                noBtn.classList.add('spinning');
+                noBtn.style.animationDuration = '4s'; // Gira muy lento
+                moverBotonAleatorio(0.3);
+            } else if (intentos === 4) {
+                // Nivel 4: Botón rebota suavemente
+                noBtn.textContent = 'No';
+                noBtn.classList.remove('spinning');
+                noBtn.classList.add('bouncing');
+                noBtn.style.animationDuration = '1.5s'; // Rebota más lento
+                moverBotonAleatorio(0.3);
+            } else if (intentos === 5) {
+                // Nivel 5: Botón se mueve lento y se hace un poco más pequeño
+                noBtn.textContent = 'No';
+                noBtn.classList.remove('bouncing');
+                noBtn.classList.add('slow-move');
+                noBtn.style.transition = 'all 3s ease';
+                const tamañoActual = parseFloat(window.getComputedStyle(noBtn).fontSize);
+                noBtn.style.fontSize = (tamañoActual * 0.95) + 'px'; // 5% más pequeño
+                const paddingActual = parseFloat(window.getComputedStyle(noBtn).paddingTop);
+                noBtn.style.padding = (paddingActual * 0.95) + 'px ' + (paddingActual * 0.95 * 2) + 'px';
+                if (yesBtn) {
+                    yesBtn.style.transform = 'scale(1.1)';
+                }
+                moverBotonAleatorio(0.35);
+            } else if (intentos === 6) {
+                // Nivel 6: Botón gira lento y se mueve poco
+                noBtn.textContent = 'No';
+                noBtn.classList.add('spinning');
+                noBtn.style.animationDuration = '3.5s';
+                noBtn.style.transition = 'all 2.5s ease';
+                moverBotonAleatorio(0.4);
+            } else if (intentos === 7) {
+                // Nivel 7: MUY FÁCIL - Botón casi del mismo tamaño, solo se mueve un poco
+                noBtn.textContent = 'No';
+                noBtn.classList.remove('spinning', 'slow-move');
+                const tamañoActual = parseFloat(window.getComputedStyle(noBtn).fontSize);
+                noBtn.style.fontSize = (tamañoActual * 0.98) + 'px'; // Solo 2% más pequeño
+                const paddingActual = parseFloat(window.getComputedStyle(noBtn).paddingTop);
+                noBtn.style.padding = (paddingActual * 0.98) + 'px ' + (paddingActual * 0.98 * 2) + 'px';
+                if (yesBtn) {
+                    yesBtn.style.transform = 'scale(1.15)';
+                }
+                moverBotonAleatorio(0.25); // Muy poco movimiento
+            } else if (intentos === 8) {
+                // Nivel 8: Botón se mueve muy lento y gira lento
+                noBtn.textContent = 'No';
+                noBtn.classList.add('slow-move', 'spinning');
+                noBtn.style.transition = 'all 3.5s ease';
+                noBtn.style.animationDuration = '4s';
+                moverBotonAleatorio(0.4);
+            } else if (intentos === 9) {
+                // Nivel 9: Botón un poco más pequeño, rebota suave
+                noBtn.textContent = 'No';
+                noBtn.classList.remove('spinning');
+                noBtn.classList.add('bouncing', 'slow-move');
+                const tamañoActual = parseFloat(window.getComputedStyle(noBtn).fontSize);
+                noBtn.style.fontSize = (tamañoActual * 0.93) + 'px';
+                const paddingActual = parseFloat(window.getComputedStyle(noBtn).paddingTop);
+                noBtn.style.padding = (paddingActual * 0.93) + 'px ' + (paddingActual * 0.93 * 2) + 'px';
+                noBtn.style.animationDuration = '2s';
+                if (yesBtn) {
+                    yesBtn.style.transform = 'scale(1.2)';
+                }
+                moverBotonAleatorio(0.45);
+            } else if (intentos === 10) {
+                // Nivel 10: Botón se mueve lento, tamaño normal
+                noBtn.textContent = 'No';
+                noBtn.classList.remove('bouncing');
+                noBtn.classList.add('slow-move');
+                noBtn.style.transition = 'all 3s ease';
+                moverBotonAleatorio(0.5);
+            } else if (intentos === 11) {
+                // Nivel 11: Botón gira muy lento, tamaño casi normal
+                noBtn.textContent = 'No';
+                noBtn.classList.remove('slow-move');
+                noBtn.classList.add('spinning');
+                noBtn.style.animationDuration = '4s';
+                const tamañoActual = parseFloat(window.getComputedStyle(noBtn).fontSize);
+                noBtn.style.fontSize = (tamañoActual * 0.92) + 'px';
+                const paddingActual = parseFloat(window.getComputedStyle(noBtn).paddingTop);
+                noBtn.style.padding = (paddingActual * 0.92) + 'px ' + (paddingActual * 0.92 * 2) + 'px';
+                if (yesBtn) {
+                    yesBtn.style.transform = 'scale(1.25)';
+                }
+                moverBotonAleatorio(0.5);
+            } else if (intentos === 12) {
+                // Nivel 12: Botón rebota suave, se mueve poco
+                noBtn.textContent = 'No';
+                noBtn.classList.remove('spinning');
+                noBtn.classList.add('bouncing', 'slow-move');
+                noBtn.style.animationDuration = '2s';
+                noBtn.style.transition = 'all 2.5s ease';
+                moverBotonAleatorio(0.55);
+            } else if (intentos === 13) {
+                // Nivel 13: Botón un poco más pequeño, Sí crece
+                noBtn.textContent = 'No';
+                noBtn.classList.remove('bouncing', 'slow-move');
+                const tamañoActual = parseFloat(window.getComputedStyle(noBtn).fontSize);
+                noBtn.style.fontSize = (tamañoActual * 0.88) + 'px';
+                const paddingActual = parseFloat(window.getComputedStyle(noBtn).paddingTop);
+                noBtn.style.padding = (paddingActual * 0.88) + 'px ' + (paddingActual * 0.88 * 2) + 'px';
+                if (yesBtn) {
+                    yesBtn.style.transform = 'scale(1.3)';
+                }
+                moverBotonAleatorio(0.6);
+            } else if (intentos === 14) {
+                // Nivel 14: Botón se mueve lento y gira lento
+                noBtn.textContent = 'No';
+                noBtn.classList.add('slow-move', 'spinning');
+                noBtn.style.transition = 'all 3s ease';
+                noBtn.style.animationDuration = '3.5s';
+                moverBotonAleatorio(0.65);
+            } else if (intentos === 15) {
+                // Nivel 15: Botón más pequeño pero visible, Sí grande
+                noBtn.textContent = 'No';
+                noBtn.classList.remove('spinning', 'slow-move');
+                noBtn.style.fontSize = '18px';
+                noBtn.style.padding = '10px 20px';
+                noBtn.style.opacity = '1';
+                if (yesBtn) {
+                    yesBtn.style.transform = 'scale(1.35)';
+                }
+                moverBotonAleatorio(0.7);
+            } else if (intentos === 16) {
+                // Nivel 16: Último nivel fácil - Botón pequeño pero manejable
+                noBtn.textContent = 'No';
+                noBtn.style.fontSize = '16px';
+                noBtn.style.padding = '8px 16px';
+                noBtn.style.opacity = '1';
+                if (yesBtn) {
+                    yesBtn.style.transform = 'scale(1.4)';
+                }
+                moverBotonAleatorio(0.75);
+            } else {
+                // Después del nivel 16: Aparece "¿Seguro?" y DIFICULTAD MUY ALTA
+                const preguntaIndex = Math.min(intentos - 17, preguntas.length - 1);
+                noBtn.textContent = preguntas[preguntaIndex];
+                
+                // DIFICULTAD MUY ALTA - La última muy difícil
+                if (intentos === 17) {
+                    // Primera pregunta - Ya difícil
+                    noBtn.style.fontSize = '14px';
+                    noBtn.style.padding = '6px 12px';
+                    noBtn.style.opacity = '0.9';
+                    noBtn.style.position = 'fixed';
+                    noBtn.style.zIndex = '1000';
+                    noBtn.style.transition = 'all 0.01s ease';
+                    noBtn.style.boxShadow = '0 0 20px rgba(255, 105, 180, 0.8), 0 0 40px rgba(255, 105, 180, 0.6)';
+                    noBtn.style.border = '2px solid rgba(255, 255, 255, 1)';
+                } else if (intentos === 18) {
+                    // Muy difícil
+                    noBtn.style.fontSize = '12px';
+                    noBtn.style.padding = '5px 10px';
+                    noBtn.style.opacity = '0.85';
+                    noBtn.style.boxShadow = '0 0 25px rgba(255, 105, 180, 0.9), 0 0 50px rgba(255, 105, 180, 0.7)';
+                    noBtn.style.border = '2px solid rgba(255, 255, 255, 1)';
+                } else if (intentos >= 19 && intentos < 20) {
+                    // EXTREMADAMENTE DIFÍCIL - Movimiento súper rápido
+                    noBtn.style.fontSize = '14px';
+                    noBtn.style.padding = '8px 16px';
+                    noBtn.style.opacity = '0.9';
+                    noBtn.style.transition = 'all 0.001s ease';
+                    noBtn.style.position = 'fixed';
+                    noBtn.style.zIndex = '1000';
+                    noBtn.style.boxShadow = '0 0 30px rgba(255, 105, 180, 1), 0 0 60px rgba(255, 105, 180, 0.8), 0 0 90px rgba(255, 105, 180, 0.6)';
+                    noBtn.style.border = '3px solid rgba(255, 255, 255, 1)';
+                    noBtn.style.backgroundColor = '#ff69b4';
+                    
+                    // Mover automáticamente MUY rápido (cada 50ms)
+                    if (intervaloMovimientoRapido) {
+                        clearInterval(intervaloMovimientoRapido);
+                    }
+                    intervaloMovimientoRapido = setInterval(() => {
+                        const maxX = window.innerWidth - noBtn.offsetWidth;
+                        const maxY = window.innerHeight - noBtn.offsetHeight;
+                        const randomX = Math.random() * maxX;
+                        const randomY = Math.random() * maxY;
+                        noBtn.style.left = randomX + 'px';
+                        noBtn.style.top = randomY + 'px';
+                        // Rotar aleatoriamente también
+                        noBtn.style.transform = `rotate(${Math.random() * 360}deg)`;
+                    }, 50); // Mueve cada 50 milisegundos - casi imposible de clicar
+                    moverBotonAleatorio(1.5); // Movimiento por toda la pantalla
+                } else if (intentos >= 25) {
+                    // OBLIGAR A DARLE AL BOTÓN "SÍ" - El botón "No" desaparece completamente
+                    noBtn.style.display = 'none';
+                    noBtn.style.pointerEvents = 'none';
+                    noBtn.style.opacity = '0';
+                    noBtn.style.visibility = 'hidden';
+                    noBtn.style.width = '0';
+                    noBtn.style.height = '0';
+                    noBtn.style.position = 'absolute';
+                    noBtn.style.left = '-9999px';
+                    
+                    // Ocultar el contenedor de botones y mostrar solo el "Sí"
+                    const buttonsContainer = document.querySelector('.buttons-container');
+                    if (buttonsContainer) {
+                        buttonsContainer.style.display = 'flex';
+                        buttonsContainer.style.justifyContent = 'center';
+                        buttonsContainer.style.alignItems = 'center';
+                    }
+                    
+                    // Hacer el botón "Sí" ENORME y destacado en el centro
+                    if (yesBtn) {
+                        yesBtn.style.display = 'block';
+                        yesBtn.style.fontSize = '3em';
+                        yesBtn.style.padding = '30px 60px';
+                        yesBtn.style.zIndex = '9999';
+                        yesBtn.style.position = 'fixed';
+                        yesBtn.style.left = '50%';
+                        yesBtn.style.top = '50%';
+                        yesBtn.style.transform = 'translate(-50%, -50%)';
+                        yesBtn.style.boxShadow = '0 0 80px rgba(255, 20, 147, 1), 0 0 150px rgba(255, 20, 147, 0.8), 0 0 200px rgba(255, 20, 147, 0.6)';
+                        yesBtn.style.animation = 'pulse 1s ease infinite';
+                        yesBtn.style.width = 'auto';
+                        yesBtn.style.minWidth = '300px';
+                        yesBtn.classList.add('pulsing');
+                        
+                        // Mensaje especial arriba del botón
+                        let mensajeEspecial = document.getElementById('mensajeObligatorio');
+                        if (!mensajeEspecial) {
+                            mensajeEspecial = document.createElement('div');
+                            mensajeEspecial.id = 'mensajeObligatorio';
+                            mensajeEspecial.style.cssText = 'position: fixed; top: 35%; left: 50%; transform: translateX(-50%); font-size: 2.5em; color: #ff1493; font-weight: bold; z-index: 9998; text-align: center; text-shadow: 3px 3px 6px rgba(255, 20, 147, 0.7), 0 0 20px rgba(255, 20, 147, 0.5); animation: fadeIn 0.5s ease;';
+                            mensajeEspecial.textContent = '¡Ya no puedes decir "No"! 😊\n¡Tienes que perdonarme! ❤️';
+                            document.body.appendChild(mensajeEspecial);
+                        }
+                        
+                        // Cambiar la imagen a una feliz
+                        if (helloKittyContainer) {
+                            helloKittyContainer.style.transform = 'scale(1.2)';
+                            helloKittyContainer.style.filter = 'none';
+                        }
+                        if (helloKittyImg) {
+                            helloKittyImg.style.filter = 'none';
+                            helloKittyImg.style.opacity = '1';
+                        }
+                        const emoji = document.querySelector('.emoji');
+                        if (emoji) {
+                            emoji.textContent = '😊';
+                            emoji.style.fontSize = '6em';
+                        }
+                    }
+                } else {
+                    moverBotonAleatorio(1.5); // Movimiento por toda la pantalla
+                }
+            }
+            
+            // Función para mover el botón aleatoriamente (más fácil - menos movimiento)
+            function moverBotonAleatorio(factor = 1) {
+                let maxX, maxY, randomX, randomY;
+                
+                if (intentos <= 16) {
+                    // Dentro del contenedor, movimiento limitado
+                    const espacioX = (container.offsetWidth - noBtn.offsetWidth) * factor;
+                    const espacioY = (container.offsetHeight - noBtn.offsetHeight) * factor;
+                    const centroX = (container.offsetWidth - noBtn.offsetWidth) / 2;
+                    const centroY = (container.offsetHeight - noBtn.offsetHeight) / 2;
+                    
+                    // Mover cerca del centro, no aleatoriamente por toda la pantalla
+                    randomX = centroX + (Math.random() - 0.5) * espacioX;
+                    randomY = centroY + (Math.random() - 0.5) * espacioY;
+                    
+                    noBtn.style.position = 'absolute';
+                } else {
+                    // Después del nivel 16: puede moverse por toda la pantalla
+                    maxX = window.innerWidth - noBtn.offsetWidth;
+                    maxY = window.innerHeight - noBtn.offsetHeight;
+                    randomX = Math.random() * maxX * factor;
+                    randomY = Math.random() * maxY * factor;
+                    noBtn.style.position = 'fixed';
+                }
+                
+                noBtn.style.left = Math.max(0, Math.min(randomX, maxX || window.innerWidth)) + 'px';
+                noBtn.style.top = Math.max(0, Math.min(randomY, maxY || window.innerHeight)) + 'px';
+            }
+            
+            // Cambiar imagen según los intentos - ciclar por todas las imágenes sin repetir hasta que todas hayan sido mostradas
+            // Usar módulo para ciclar por todas las imágenes
+            const indiceImagen = (intentos - 1) % imagenesTristes.length;
+            cambiarImagen(indiceImagen + 1);
+            
+            // Reiniciar movimiento automático si es necesario
+            if (intentos >= 8) {
+                iniciarMovimientoAutomatico();
+            }
+            
+            // Hacer que el botón sea más rápido de mover con más intentos (solo si no está en modo slow-move)
+            if (!noBtn.classList.contains('slow-move')) {
+                // Después de 15 intentos, movimiento extremadamente rápido
+                if (intentos >= 15) {
+                    noBtn.style.transition = 'all 0.001s ease';
+                } else {
+                    const velocidad = Math.max(0.001, 0.05 - (intentos * 0.003));
+                    noBtn.style.transition = `all ${velocidad}s ease`;
+                }
+            }
+            
+            // Rotar el botón aleatoriamente (más rotación con más intentos, solo si no está girando)
+            if (!noBtn.classList.contains('spinning')) {
+                const rotacion = (Math.random() - 0.5) * (20 + intentos * 5);
+                noBtn.style.transform = `rotate(${rotacion}deg)`;
+            }
+            
+            // Efecto de parpadeo en niveles altos - pero manteniendo visibilidad
+            if (intentos >= 13) {
+                let parpadeo = 0;
+                const intervalo = setInterval(() => {
+                    noBtn.style.opacity = parpadeo % 2 === 0 ? '0.8' : '1';
+                    noBtn.style.boxShadow = parpadeo % 2 === 0 
+                        ? '0 0 20px rgba(255, 105, 180, 0.8), 0 0 40px rgba(255, 105, 180, 0.6)'
+                        : '0 0 30px rgba(255, 105, 180, 1), 0 0 60px rgba(255, 105, 180, 0.8)';
+                    parpadeo++;
+                    if (parpadeo > 10) {
+                        clearInterval(intervalo);
+                        noBtn.style.opacity = '0.9';
+                        noBtn.style.boxShadow = '0 0 25px rgba(255, 105, 180, 0.9), 0 0 50px rgba(255, 105, 180, 0.7)';
+                    }
+                }, 200);
+            }
+        }
+
+        // Hacer que el botón se mueva cuando el mouse se acerca (más agresivo con más intentos)
+        noBtn.addEventListener('mouseenter', function() {
+            if (intentos > 0) {
+                let maxX, maxY, randomX, randomY;
+                
+                if (intentos <= 6) {
+                    maxX = container.offsetWidth - noBtn.offsetWidth - 20;
+                    maxY = container.offsetHeight - noBtn.offsetHeight - 20;
+                    randomX = Math.random() * maxX;
+                    randomY = Math.random() * maxY;
+                    noBtn.style.position = 'absolute';
+                } else {
+                    maxX = window.innerWidth - noBtn.offsetWidth;
+                    maxY = window.innerHeight - noBtn.offsetHeight;
+                    randomX = Math.random() * maxX;
+                    randomY = Math.random() * maxY;
+                    noBtn.style.position = 'fixed';
+                }
+                
+                noBtn.style.left = Math.max(0, Math.min(randomX, maxX)) + 'px';
+                noBtn.style.top = Math.max(0, Math.min(randomY, maxY)) + 'px';
+                
+                // Rotación aleatoria más agresiva
+                const rotacion = (Math.random() - 0.5) * (30 + intentos * 10);
+                noBtn.style.transform = `rotate(${rotacion}deg)`;
+            }
+        });
+
+        // Mover cuando el mouse se acerca mucho (más sensible con más intentos)
+        noBtn.addEventListener('mousemove', function(e) {
+            if (intentos >= 2) {
+                const rect = noBtn.getBoundingClientRect();
+                const centerX = rect.left + rect.width / 2;
+                const centerY = rect.top + rect.height / 2;
+                const distancia = Math.sqrt(Math.pow(e.clientX - centerX, 2) + Math.pow(e.clientY - centerY, 2));
+                
+                const distanciaMinima = Math.max(30, 80 - intentos * 5);
+                if (distancia < distanciaMinima) {
+                    let maxX, maxY, randomX, randomY;
+                    
+                    if (intentos <= 6) {
+                        maxX = container.offsetWidth - noBtn.offsetWidth - 20;
+                        maxY = container.offsetHeight - noBtn.offsetHeight - 20;
+                        randomX = Math.random() * maxX;
+                        randomY = Math.random() * maxY;
+                        noBtn.style.position = 'absolute';
+                    } else {
+                        maxX = window.innerWidth - noBtn.offsetWidth;
+                        maxY = window.innerHeight - noBtn.offsetHeight;
+                        randomX = Math.random() * maxX;
+                        randomY = Math.random() * maxY;
+                        noBtn.style.position = 'fixed';
+                    }
+                    
+                    noBtn.style.left = Math.max(0, Math.min(randomX, maxX)) + 'px';
+                    noBtn.style.top = Math.max(0, Math.min(randomY, maxY)) + 'px';
+                }
+            }
+        });
+        
+        // Mover el botón automáticamente en niveles altos - cada vez más rápido
+        // La función ya está definida arriba
+    </script>
+</body>
+</html>
+
